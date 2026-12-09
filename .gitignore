@@ -1,1 +1,36 @@
+# Environment
 .env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors / IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+logs/
+
+# Node / UI
+node_modules/
+dist/
+build/
+
+# Python (local tooling)
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Docker / local overrides
+docker-compose.override.yml
+compose.override.yml

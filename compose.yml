@@ -1,3 +1,5 @@
+x-db-url: &db-url "postgresql+asyncpg://${DB_USER}:${DB_PASSWORD}@db:5432/rag"
+
 services:
   ui:
     build:
@@ -17,7 +19,7 @@ services:
     build: ./server
     command: alembic upgrade head
     environment:
-      DB_URL: ${DB_URL}
+      DB_URL: *db-url
     depends_on:
       db:
         condition: service_healthy
@@ -30,7 +32,7 @@ services:
     volumes:
       - ./server:/app
     environment:
-      DB_URL: ${DB_URL}
+      DB_URL: *db-url
     depends_on:
       db:
         condition: service_healthy

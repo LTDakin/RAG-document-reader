@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+
+# Local environment files
+.env
+.env.*
+*.local
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# VCS / editor noise
+.git
+.gitignore
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+
+# Docker
+Dockerfile
+.dockerignore
+
+# Tooling caches
+.vite/
+*.tsbuildinfo

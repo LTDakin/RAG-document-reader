@@ -11,4 +11,5 @@ dependencies = [
     "pgvector>=0.5.1",
     "pydantic-settings>=2.15.0",
     "sqlalchemy[asyncio]>=2.0.59",
+    "uvicorn>=0.54.0",
 ]

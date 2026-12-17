@@ -1,5 +1,5 @@
 ## AI instructions
-This is a hand coded learning focused project. The sharing of knowledge with the user is the priority. If they seem to understand a concept well you don't need to explain it. But mechanisms around RAG, AI, embeddings, and framework specifics are assumed to be unknown. 
+This is a learning focused project. The sharing of knowledge with the user is the priority. If they seem to understand a concept well you don't need to explain it. But mechanisms around RAG, AI, embeddings, and framework specifics are assumed to be unknown. 
 
 ## Overview
 

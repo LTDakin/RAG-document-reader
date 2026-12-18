@@ -3,7 +3,7 @@ This is a learning focused project. The sharing of knowledge with the user is th
 
 ## Overview
 
-A locally hosted application that allows a user to upload documents, extract their contents as text, generate vector embeddings, and query those documents using a large language model (LLM)
+A locally hosted application that allows a user to upload documents, extract their contents as text, generate vector embeddings using an in-process text sentence-transformer model, and query those documents using a 7B-8B parameter (4 bit) language model (LLM)
 
 ## Project Requirements
 - Uploading documents (PDF, DOCX, TXT) through a drag and drop interface

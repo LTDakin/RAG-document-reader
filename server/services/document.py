@@ -2,10 +2,11 @@ from fastapi import HTTPException, UploadFile
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from lib.chunk_embedding import chunk_document, embed_chunk
 from lib.file_storage import remove_stored_file, safe_stored_filename, save_upload
 from lib.file_validation import validate_file
 from lib.text_extraction import extract_text, strip_whitespace
-from models import Document
+from models import Chunk, Document
 
 
 def summary(document: Document) -> dict:
@@ -67,8 +68,25 @@ async def add(
         text=text,
     )
     db.add(document)
+
+    chunks = chunk_document(text)
+    embedded_chunks = []
+    for offset, chunk in chunks:
+        vector = embed_chunk(chunk)
+        embedded_chunks.append(
+            Chunk(
+                document_id=document.id,
+                char_offset=offset,
+                text=chunk,
+                embedding=vector,
+            )
+        )
+
+    db.add_all(embedded_chunks)
     await db.commit()
     await db.refresh(document)
+    await db.refresh(chunks)
+
     return document
 
 

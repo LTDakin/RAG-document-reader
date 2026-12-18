@@ -30,8 +30,10 @@ services:
       - "8000:8000"
     volumes:
       - ./server:/app
+      - uploads_data:/data/uploads
     environment:
       DB_URL: *db-url
+      UPLOAD_DIR: /data/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -57,3 +59,4 @@ services:
 volumes:
   postgres_data:
   ui_node_modules:
+  uploads_data:

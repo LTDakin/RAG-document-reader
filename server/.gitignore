@@ -28,6 +28,9 @@ htmlcov/
 .env.*
 !.env.example
 
+# Local uploads (dev)
+uploads/
+
 # Logs
 *.log
 

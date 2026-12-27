@@ -1,5 +1,7 @@
+from datetime import datetime, timezone
+
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import Text
+from sqlalchemy import DateTime, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from sqlalchemy.sql.schema import ForeignKey
 
@@ -11,18 +13,25 @@ class Base(DeclarativeBase):
 class Document(Base):
     __tablename__ = "documents"
     """
-    represent its plain unembedded text as well as other metadata
-        id <- chunks will FK map to their original document
-        source
-        disk_size_MB (int in MB)
-        text
+    A document uploaded by the user.
+
+    We store the original document on disk (see `stored_name`) and the extracted
+    plain text in the database (`text`). Chunks/embeddings are derived from
+    the text.
     """
 
     # Columns
     id: Mapped[int] = mapped_column(primary_key=True)
-    source: Mapped[str]
-    disk_size_MB: Mapped[int]
+    original_name: Mapped[str]
+    nickname: Mapped[str | None]
+    stored_name: Mapped[str]
+    content_type: Mapped[str | None]
+    size_bytes: Mapped[int]
+    content_hash: Mapped[str | None]
     text: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
+    )
 
     # Relationships
     chunks: Mapped[list["Chunk"]] = relationship(
@@ -41,14 +50,16 @@ class Chunk(Base):
         index
         vector
     """
-    VECTOR_DIMENSIONS = 1536
+    # Must match the embedding model's output size (bge-base-en-v1.5 -> 768).
+    VECTOR_DIMENSIONS = 768
 
     # Columns
     id: Mapped[int] = mapped_column(primary_key=True)
     document_id: Mapped[int] = mapped_column(
         ForeignKey("documents.id", ondelete="CASCADE"), index=True
     )
-    index: Mapped[int]
+    char_offset: Mapped[int]
+    text: Mapped[str] = mapped_column(Text)
     embedding = mapped_column(Vector(VECTOR_DIMENSIONS))
 
     # Relationships

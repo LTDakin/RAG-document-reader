@@ -17,7 +17,7 @@ export function DocumentList({ documents, deletingId, onDelete }: DocumentListPr
         <HTMLTable striped interactive style={{ width: "100%" }}>
           <thead>
             <tr>
-              <th>Filename</th>
+              <th>Name</th>
               <th>Size (bytes)</th>
               <th>Characters</th>
               <th>Uploaded</th>
@@ -28,7 +28,7 @@ export function DocumentList({ documents, deletingId, onDelete }: DocumentListPr
             {documents.map((doc) => (
               <tr key={doc.id}>
                 <td>
-                  <strong>{doc.original_filename}</strong>
+                  <strong>{doc.original_name}</strong>
                 </td>
                 <td>{doc.size_bytes}</td>
                 <td>{doc.text_length}</td>

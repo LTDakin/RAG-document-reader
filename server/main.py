@@ -8,14 +8,21 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from config import settings
 from db import get_db
+from lib import chunk_embedding
 from services import document as document_service
 from services import health as health_service
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup: make sure the folder for original uploaded files exists.
+    # Startup:
+
+    # make sure the folder for original uploaded documents exists.
     settings.upload_dir.mkdir(parents=True, exist_ok=True)
+
+    # Preload the model into memory
+    chunk_embedding.load_embedding_model()
+
     yield
     # Shutdown: nothing to clean up.
 
@@ -49,8 +56,8 @@ async def upload_document(
     db: Annotated[AsyncSession, Depends(get_db)],
     nickname: Annotated[str | None, Form()] = None,
 ):
-    """Upload a document, save the original file to disk, and extract its text."""
-    document = await document_service.add(file=file, db=db, nickname=nickname)
+    """Upload a document, save the original document to disk, and extract its text."""
+    document = await document_service.add(upload=file, db=db, nickname=nickname)
     return document_service.summary(document)
 
 

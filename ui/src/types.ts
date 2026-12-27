@@ -2,7 +2,7 @@ import type { Intent } from "@blueprintjs/core";
 
 export type DocumentSummary = {
   id: number;
-  original_filename: string;
+  original_name: string;
   content_type: string | null;
   size_bytes: number;
   created_at: string;

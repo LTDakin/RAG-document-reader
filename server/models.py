@@ -15,16 +15,16 @@ class Document(Base):
     """
     A document uploaded by the user.
 
-    We store the original file on disk (see `stored_filename`) and the extracted
-    plain text in the database (`text`). Chunks/embeddings will be derived from
-    the text later.
+    We store the original document on disk (see `stored_name`) and the extracted
+    plain text in the database (`text`). Chunks/embeddings are derived from
+    the text.
     """
 
     # Columns
     id: Mapped[int] = mapped_column(primary_key=True)
-    original_filename: Mapped[str]
+    original_name: Mapped[str]
     nickname: Mapped[str | None]
-    stored_filename: Mapped[str]
+    stored_name: Mapped[str]
     content_type: Mapped[str | None]
     size_bytes: Mapped[int]
     content_hash: Mapped[str | None]
@@ -50,7 +50,8 @@ class Chunk(Base):
         index
         vector
     """
-    VECTOR_DIMENSIONS = 1536
+    # Must match the embedding model's output size (bge-base-en-v1.5 -> 768).
+    VECTOR_DIMENSIONS = 768
 
     # Columns
     id: Mapped[int] = mapped_column(primary_key=True)

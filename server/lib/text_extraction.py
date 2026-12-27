@@ -3,14 +3,14 @@ from pathlib import Path
 from docx import Document as DocxDocument
 from pypdf import PdfReader
 
-from lib.file_validation import SUPPORTED_EXTENSIONS
+from lib.document_validation import SUPPORTED_EXTENSIONS
 
 
 def extract_text(path: Path) -> str:
-    """Extract plain text from a supported document file.
+    """Extract plain text from a supported document.
 
-    This reads the saved file from disk and returns its text content.
-    The extraction method depends on the file extension:
+    This reads the saved document from disk and returns its text content.
+    The extraction method depends on the document's extension:
     - .txt: read as UTF-8 text
     - .pdf: extract text from each page with pypdf
     - .docx: extract paragraph text with python-docx
@@ -35,7 +35,7 @@ def extract_text(path: Path) -> str:
         doc = DocxDocument(str(path))
         return "\n".join(paragraph.text for paragraph in doc.paragraphs)
 
-    raise ValueError(f"Unsupported file type: {suffix}")
+    raise ValueError(f"Unsupported document type: {suffix}")
 
 
 def strip_whitespace(text: str) -> str:

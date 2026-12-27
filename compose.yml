@@ -31,9 +31,12 @@ services:
     volumes:
       - ./server:/app
       - uploads_data:/data/uploads
+      # Bind mount Hugging Face cache so downloaded models are reused across projects
+      - ${HOME}/.cache/huggingface:/hf-cache
     environment:
       DB_URL: *db-url
       UPLOAD_DIR: /data/uploads
+      HF_HOME: /hf-cache
     depends_on:
       db:
         condition: service_healthy

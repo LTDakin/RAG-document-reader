@@ -33,13 +33,13 @@ function App() {
     };
   }, []);
 
-  async function uploadFile(file: File) {
+  async function uploadDocumentAndRefresh(document: File) {
     setIsUploading(true);
     setMessage(null);
     try {
-      const data = await uploadDocument(file);
+      const data = await uploadDocument(document);
       setMessage({
-        text: `Uploaded "${data.original_filename}" (extracted ${data.text_length} characters).`,
+        text: `Uploaded "${data.original_name}" (extracted ${data.text_length} characters).`,
         intent: Intent.SUCCESS,
       });
       await loadDocuments();
@@ -79,7 +79,7 @@ function App() {
       <DocumentUpload
         isUploading={isUploading}
         message={message}
-        onUpload={(file) => void uploadFile(file)}
+        onUpload={(document) => void uploadDocumentAndRefresh(document)}
       />
       <DocumentList
         documents={documents}

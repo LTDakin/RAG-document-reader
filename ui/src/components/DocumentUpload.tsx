@@ -5,18 +5,18 @@ import type { StatusMessage } from "../types";
 type DocumentUploadProps = {
   isUploading: boolean;
   message: StatusMessage | null;
-  onUpload: (file: File) => void;
+  onUpload: (document: File) => void;
 };
 
 export function DocumentUpload({ isUploading, message, onUpload }: DocumentUploadProps) {
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [selectedDocument, setSelectedDocument] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
 
   function handleDrop(event: React.DragEvent<HTMLDivElement>) {
     event.preventDefault();
     setIsDragging(false);
-    const file = event.dataTransfer.files[0];
-    if (file) setSelectedFile(file);
+    const document = event.dataTransfer.files[0];
+    if (document) setSelectedDocument(document);
   }
 
   return (
@@ -39,13 +39,13 @@ export function DocumentUpload({ isUploading, message, onUpload }: DocumentUploa
           background: isDragging ? "var(--bp-surface-layer-color-primary)" : "transparent",
         }}
       >
-        <p style={{ marginTop: 0 }}>Drag and drop a PDF, DOCX, or TXT file here, or browse:</p>
+        <p style={{ marginTop: 0 }}>Drag and drop a PDF, DOCX, or TXT document here, or browse:</p>
         <FileInput
           fill
-          hasSelection={selectedFile !== null}
-          text={selectedFile ? `${selectedFile.name} (${selectedFile.size} bytes)` : "Choose a file..."}
+          hasSelection={selectedDocument !== null}
+          text={selectedDocument ? `${selectedDocument.name} (${selectedDocument.size} bytes)` : "Choose a document..."}
           inputProps={{ accept: ".pdf,.docx,.txt" }}
-          onInputChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)}
+          onInputChange={(event) => setSelectedDocument(event.target.files?.[0] ?? null)}
         />
       </div>
 
@@ -53,12 +53,12 @@ export function DocumentUpload({ isUploading, message, onUpload }: DocumentUploa
         intent={Intent.PRIMARY}
         icon="upload"
         loading={isUploading}
-        disabled={!selectedFile || isUploading}
+        disabled={!selectedDocument || isUploading}
         text={isUploading ? "Uploading..." : "Upload"}
         onClick={() => {
-          if (!selectedFile) return;
-          onUpload(selectedFile);
-          setSelectedFile(null);
+          if (!selectedDocument) return;
+          onUpload(selectedDocument);
+          setSelectedDocument(null);
         }}
       />
       {message && (

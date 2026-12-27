@@ -8,11 +8,12 @@ export async function listDocuments(): Promise<DocumentSummary[]> {
   return (await res.json()).documents;
 }
 
-export async function uploadDocument(file: File): Promise<DocumentSummary> {
-  // FormData builds a multipart/form-data body. The field name "file" matches
-  // FastAPI's `file: UploadFile = File(...)` parameter.
+export async function uploadDocument(document: File): Promise<DocumentSummary> {
+  // FormData builds a multipart/form-data body. The field name "file" must
+  // match FastAPI's `file: UploadFile = File(...)` parameter; FastAPI still
+  // calls the multipart field "file" by default.
   const form = new FormData();
-  form.append("file", file);
+  form.append("file", document);
   const res = await fetch(`${API_URL}/documents`, { method: "POST", body: form });
   const data = await res.json();
   if (!res.ok) throw new Error(data.detail ?? "Upload failed");

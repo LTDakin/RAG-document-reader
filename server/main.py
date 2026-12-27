@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from config import settings
 from db import get_db
-from lib import chunk_embedding
+from lib import embedding
 from services import document as document_service
 from services import health as health_service
 
@@ -21,7 +21,7 @@ async def lifespan(app: FastAPI):
     settings.upload_dir.mkdir(parents=True, exist_ok=True)
 
     # Preload the model into memory
-    chunk_embedding.load_embedding_model()
+    embedding.load_embedding_model()
 
     yield
     # Shutdown: nothing to clean up.

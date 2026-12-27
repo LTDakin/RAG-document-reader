@@ -2,13 +2,13 @@ from fastapi import HTTPException, UploadFile
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from lib.chunk_embedding import chunk_document, embed_chunk
 from lib.document_storage import (
     remove_stored_document,
     safe_stored_document_name,
     save_upload,
 )
 from lib.document_validation import validate_document
+from lib.embedding import chunk_document, embed_chunk
 from lib.text_extraction import extract_text, strip_whitespace
 from models import Chunk, Document
 

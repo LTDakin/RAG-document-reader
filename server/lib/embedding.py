@@ -19,7 +19,20 @@ def load_embedding_model():
 @lru_cache(maxsize=1)
 def _embedding_model() -> SentenceTransformer:
     """Load the model once per process so it stays in memory between requests."""
-    return SentenceTransformer(EMBEDDING_MODEL_NAME)
+    return _load_model()
+
+
+def _load_model() -> SentenceTransformer:
+    """Use the local cache when we have it, so only a cold cache hits the Hub.
+
+    Without this, every process start re-queries the Hub for a model that is
+    already on disk, which is what produces the unauthenticated-request warning.
+    """
+    try:
+        return SentenceTransformer(EMBEDDING_MODEL_NAME, local_files_only=True)
+    except OSError:
+        # Cold cache: download once. HF does its own check/housekeeping here.
+        return SentenceTransformer(EMBEDDING_MODEL_NAME)
 
 
 def chunk_document(text: str) -> list[tuple[int, str]]:

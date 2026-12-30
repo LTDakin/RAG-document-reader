@@ -20,7 +20,7 @@ export function DocumentUpload({ isUploading, message, onUpload }: DocumentUploa
   }
 
   return (
-    <Card style={{ marginBottom: 24 }}>
+    <Card style={{ margin: 0 }}>
       <H3 style={{ marginTop: 0 }}>Upload</H3>
       <div
         onDragOver={(event) => {

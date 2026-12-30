@@ -8,11 +8,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from config import settings
 from db import get_db
-from lib import chunk_embedding
+from lib import embedding
 from services import document as document_service
 from services import health as health_service
+from services import query as query_service
 
 
+### FASTAPI SERVER CONFIG
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup:
@@ -21,7 +23,7 @@ async def lifespan(app: FastAPI):
     settings.upload_dir.mkdir(parents=True, exist_ok=True)
 
     # Preload the model into memory
-    chunk_embedding.load_embedding_model()
+    embedding.load_embedding_model()
 
     yield
     # Shutdown: nothing to clean up.
@@ -38,7 +40,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-
+### ENDPOINTS
 @app.get("/health")
 async def health():
     db_ok = await health_service.check_db_connection()
@@ -49,7 +51,7 @@ async def health():
         content={"status": "unhealthy", "database": "disconnected"},
     )
 
-
+## DOCUMENTS
 @app.post("/documents")
 async def upload_document(
     file: Annotated[UploadFile, File()],
@@ -78,3 +80,16 @@ async def delete_document(
     document_id: int, db: Annotated[AsyncSession, Depends(get_db)]
 ):
     return await document_service.delete(db=db, document_id=document_id)
+
+
+## QUERIES
+@app.post("/query")
+async def query(query_text: str, db: Annotated[AsyncSession, Depends(get_db)]):
+    if not query_text:
+        return JSONResponse(
+            status_code=400,
+            content={
+                "error": "No query text",
+            },
+        )
+    return await query_service.get_answer(question=query_text, db=db)

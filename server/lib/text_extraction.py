@@ -3,8 +3,6 @@ from pathlib import Path
 from docx import Document as DocxDocument
 from pypdf import PdfReader
 
-from lib.document_validation import SUPPORTED_EXTENSIONS
-
 
 def extract_text(path: Path) -> str:
     """Extract plain text from a supported document.

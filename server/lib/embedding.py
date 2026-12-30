@@ -2,33 +2,34 @@ from functools import lru_cache
 
 from sentence_transformers import SentenceTransformer
 
-CHUNK_CHAR_SIZE = 850
-CHUNK_CHAR_OVERLAP = 170
-
+### EMBEDDING MODEL
 # BGE v1.5: 768 dims, 512-token max input: https://huggingface.co/BAAI/bge-base-en-v1.5
 # query prefix: "Represent this sentence for searching relevant passages: ".
 EMBEDDING_MODEL_NAME = "BAAI/bge-base-en-v1.5"
 
 def load_embedding_model():
-    """Load the model into memory (huggingface_hub shows download progress)."""
+    """Runs in main on FastApi startup"""
     print(f"Loading embedding model {EMBEDDING_MODEL_NAME}...")
     _embedding_model()
     print("Embedding model ready.")
 
-
 @lru_cache(maxsize=1)
 def _embedding_model() -> SentenceTransformer:
-    """Load the model once per process so it stays in memory between requests."""
-    return SentenceTransformer(EMBEDDING_MODEL_NAME)
+    """Attempt to load model from local files first, then use hugging face"""
+    try:
+        return SentenceTransformer(EMBEDDING_MODEL_NAME, local_files_only=True)
+    except OSError:
+        # Cold cache: download once. HF does its own check/housekeeping here.
+        return SentenceTransformer(EMBEDDING_MODEL_NAME)
+
+
+### DOCUMENT EMBEDDING
+CHUNK_CHAR_SIZE = 850
+CHUNK_CHAR_OVERLAP = 170
 
 
 def chunk_document(text: str) -> list[tuple[int, str]]:
-    """Split text into overlapping windows, returning (char_offset, chunk).
-
-    Each window is CHUNK_CHAR_SIZE characters. The next window starts
-    CHUNK_CHAR_SIZE - CHUNK_CHAR_OVERLAP characters later, so neighbouring
-    chunks share some text and ideas spanning a boundary aren't lost.
-    """
+    """Split text into CHUNK_CHAR_SIZE windows, returning (char_offset, chunk)."""
     if not text.strip():
         return []
 
@@ -42,22 +43,31 @@ def chunk_document(text: str) -> list[tuple[int, str]]:
             break
     return chunks
 
+### QUERY EMBEDDING
+QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 
-def embed_chunk(chunk: str) -> list[float]:
-    """Turn one piece of text into an embedding vector (a list of floats)."""
-    return _embedding_model().encode(chunk).tolist()
+### EMBEDDING HELPERS
+def embed_str(text: str, query_prefix=False) -> list[float]:
+    """
+    Turn text into an embedding vector
+    Encode will cut off chunk if its token count larger than the model supports
+    """
+
+    if query_prefix:
+        text = QUERY_PREFIX + text
+
+    return _embedding_model().encode(text).tolist()
 
 
 def count_tokens(text: str) -> int:
-    """Return how many model tokens a piece of text contains."""
+    """Return count of model tokens in a piece of text"""
     return len(_embedding_model().tokenizer(text)["input_ids"])
 
 
 def max_chunk_tokens(text: str) -> int:
-    """Return the largest token count among the chunks of a document.
-
-    Useful to check that chunking never exceeds BGE's 512-token limit,
-    since encode() silently truncates anything past it.
+    """
+    Return largest token count in all document chunks
+    Useful to check that chunking never exceeds embedding model's token limit,
     """
     chunks = [chunk for _, chunk in chunk_document(text)]
     if not chunks:

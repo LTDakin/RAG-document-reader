@@ -1,71 +1,62 @@
 import { useState } from "react";
-import { Button, Callout, Card, FileInput, H3, Intent } from "@blueprintjs/core";
-import type { StatusMessage } from "../types";
+import { Card, FileInput, Icon, Spinner } from "@blueprintjs/core";
 
 type DocumentUploadProps = {
   isUploading: boolean;
-  message: StatusMessage | null;
   onUpload: (document: File) => void;
 };
 
-export function DocumentUpload({ isUploading, message, onUpload }: DocumentUploadProps) {
-  const [selectedDocument, setSelectedDocument] = useState<File | null>(null);
+export function DocumentUpload({ isUploading, onUpload }: DocumentUploadProps) {
   const [isDragging, setIsDragging] = useState(false);
+
+  function startUpload(document: File | null | undefined) {
+    if (!document || isUploading) return;
+    onUpload(document);
+  }
 
   function handleDrop(event: React.DragEvent<HTMLDivElement>) {
     event.preventDefault();
     setIsDragging(false);
-    const document = event.dataTransfer.files[0];
-    if (document) setSelectedDocument(document);
+    startUpload(event.dataTransfer.files[0]);
   }
 
   return (
     <Card style={{ margin: 0 }}>
-      <H3 style={{ marginTop: 0 }}>Upload</H3>
       <div
+        className={`control-dropzone${isDragging ? " control-dropzone-active" : ""}`}
         onDragOver={(event) => {
           event.preventDefault();
           setIsDragging(true);
         }}
         onDragLeave={() => setIsDragging(false)}
         onDrop={handleDrop}
-        style={{
-          border: `1px dashed ${
-            isDragging ? "var(--bp-intent-primary-rest)" : "var(--bp-surface-border-color-strong)"
-          }`,
-          borderRadius: "var(--bp-surface-border-radius)",
-          padding: 24,
-          marginBottom: 16,
-          background: isDragging ? "var(--bp-surface-layer-color-primary)" : "transparent",
-        }}
       >
-        <p style={{ marginTop: 0 }}>Drag and drop a PDF, DOCX, or TXT document here, or browse:</p>
-        <FileInput
-          fill
-          hasSelection={selectedDocument !== null}
-          text={selectedDocument ? `${selectedDocument.name} (${selectedDocument.size} bytes)` : "Choose a document..."}
-          inputProps={{ accept: ".pdf,.docx,.txt" }}
-          onInputChange={(event) => setSelectedDocument(event.target.files?.[0] ?? null)}
-        />
+        {isUploading ? (
+          <div className="control-dropzone-content">
+            <Spinner size={16} />
+            <span className="bp6-text-muted">Uploading...</span>
+          </div>
+        ) : (
+          <>
+            <div className="control-dropzone-content">
+              <Icon icon={isDragging ? "cloud-download" : "cloud-upload"} size={20} className="bp6-text-muted" />
+              <p style={{ margin: 0 }}>
+                {isDragging ? "Drop to upload" : "Drag and drop a PDF, DOCX, or TXT document here"}
+              </p>
+            </div>
+            <FileInput
+              text="Choose a document..."
+              inputProps={{ accept: ".pdf,.docx,.txt" }}
+              disabled={isUploading}
+              onInputChange={(event) => {
+                startUpload(event.target.files?.[0]);
+                // Clear so picking the same file again still fires onChange.
+                event.target.value = "";
+              }}
+            />
+          </>
+        )}
       </div>
-
-      <Button
-        intent={Intent.PRIMARY}
-        icon="upload"
-        loading={isUploading}
-        disabled={!selectedDocument || isUploading}
-        text={isUploading ? "Uploading..." : "Upload"}
-        onClick={() => {
-          if (!selectedDocument) return;
-          onUpload(selectedDocument);
-          setSelectedDocument(null);
-        }}
-      />
-      {message && (
-        <Callout style={{ marginTop: 16 }} intent={message.intent} compact>
-          {message.text}
-        </Callout>
-      )}
     </Card>
   );
 }

@@ -14,7 +14,7 @@ body {
    document viewer | chat | control panel (~20% width) */
 .app-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 20%;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(260px, 22%);
   gap: 16px;
   height: 100vh;
   padding: 16px;
@@ -100,20 +100,51 @@ body {
   overflow-y: auto;
 }
 
+.control-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0 4px;
+  text-align: center;
+  font-size: 13px;
+}
+
 .control-file-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
 .control-file-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
+  padding: 4px 6px;
+  border-radius: var(--bp-surface-border-radius, 2px);
+}
+
+.control-file-row-new {
+  animation: control-file-row-highlight 2.5s ease-out;
+}
+
+@keyframes control-file-row-highlight {
+  from {
+    background: color-mix(in srgb, var(--bp-intent-success-rest, #1c6e42) 18%, transparent);
+  }
+  to {
+    background: transparent;
+  }
+}
+
+.control-file-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .control-file-name {
@@ -121,4 +152,61 @@ body {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 13px;
+}
+
+.control-file-meta {
+  font-size: 11px;
+  color: var(--bp-typography-color-muted, #5f6b7c);
+  white-space: nowrap;
+}
+
+/* Delete icon stays hidden until the row is hovered or focused. */
+.control-file-delete {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.control-file-row:hover .control-file-delete,
+.control-file-row:focus-within .control-file-delete,
+.control-file-delete.bp6-loading {
+  opacity: 1;
+}
+
+.control-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  min-height: 130px;
+  justify-content: center;
+  padding: 20px 16px;
+  text-align: center;
+  border: 1px dashed var(--bp-surface-border-color-strong);
+  border-radius: var(--bp-surface-border-radius);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.control-dropzone-active {
+  border-color: var(--bp-intent-primary-rest);
+  background: color-mix(in srgb, var(--bp-intent-primary-rest, #2d72d2) 6%, transparent);
+}
+
+.control-dropzone-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.control-dropzone .bp6-file-input {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.control-dropzone .bp6-file-input input {
+  margin: 0;
+  cursor: pointer;
 }

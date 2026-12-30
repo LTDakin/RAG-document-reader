@@ -8,7 +8,8 @@ import type { DocumentSummary, StatusMessage } from "./types";
 
 function App() {
   const [documents, setDocuments] = useState<DocumentSummary[]>([]);
-  const [isUploading, setIsUploading] = useState(false);
+  const [uploadingName, setUploadingName] = useState<string | null>(null);
+  const [lastUploadedId, setLastUploadedId] = useState<number | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [message, setMessage] = useState<StatusMessage | null>(null);
 
@@ -35,12 +36,14 @@ function App() {
   }, []);
 
   async function uploadDocumentAndRefresh(document: File) {
-    setIsUploading(true);
+    setUploadingName(document.name);
+    setLastUploadedId(null);
     setMessage(null);
     try {
       const data = await uploadDocument(document);
+      setLastUploadedId(data.id);
       setMessage({
-        text: `Uploaded "${data.original_name}" (extracted ${data.text_length} characters).`,
+        text: `Uploaded "${data.original_name}".`,
         intent: Intent.SUCCESS,
       });
       await loadDocuments();
@@ -50,7 +53,7 @@ function App() {
         intent: Intent.DANGER,
       });
     } finally {
-      setIsUploading(false);
+      setUploadingName(null);
     }
   }
 
@@ -81,7 +84,8 @@ function App() {
       <div className="column-controls">
         <ControlPanel
           documents={documents}
-          isUploading={isUploading}
+          uploadingName={uploadingName}
+          lastUploadedId={lastUploadedId}
           deletingId={deletingId}
           message={message}
           onUpload={(document) => void uploadDocumentAndRefresh(document)}

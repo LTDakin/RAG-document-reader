@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { H1, Intent } from "@blueprintjs/core";
+import { Intent } from "@blueprintjs/core";
 import { deleteDocument, listDocuments, uploadDocument } from "./api/documents";
-import { DocumentList } from "./components/DocumentList";
-import { DocumentUpload } from "./components/DocumentUpload";
+import { ChatWindow } from "./components/ChatWindow";
+import { ControlPanel } from "./components/ControlPanel";
+import { DocumentViewer } from "./components/DocumentViewer";
 import type { DocumentSummary, StatusMessage } from "./types";
 
 function App() {
@@ -70,22 +71,23 @@ function App() {
   }
 
   return (
-    <div style={{ maxWidth: 960, margin: "0 auto", padding: 24 }}>
-      <H1>RAG Document Reader</H1>
-      <p className="bp6-text-muted">
-        Upload a document to save it on disk and extract its text into the database.
-      </p>
-
-      <DocumentUpload
-        isUploading={isUploading}
-        message={message}
-        onUpload={(document) => void uploadDocumentAndRefresh(document)}
-      />
-      <DocumentList
-        documents={documents}
-        deletingId={deletingId}
-        onDelete={(id) => void handleDelete(id)}
-      />
+    <div className="app-layout">
+      <div className="column-document">
+        <DocumentViewer />
+      </div>
+      <div className="column-chat">
+        <ChatWindow />
+      </div>
+      <div className="column-controls">
+        <ControlPanel
+          documents={documents}
+          isUploading={isUploading}
+          deletingId={deletingId}
+          message={message}
+          onUpload={(document) => void uploadDocumentAndRefresh(document)}
+          onDelete={(id) => void handleDelete(id)}
+        />
+      </div>
     </div>
   );
 }

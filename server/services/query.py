@@ -8,7 +8,7 @@ from models import Chunk, Document
 # cosine distance from pgvector: 0 identical -> 2 opposite.
 # keep a chunk when 1 - distance/2 (similarity, 0-1) >= MIN_MATCH.
 MIN_MATCH = 0.7
-MAX_MATCHES = 2
+MAX_MATCHES = 3
 
 
 async def get_answer(question: str, db: AsyncSession) -> dict:

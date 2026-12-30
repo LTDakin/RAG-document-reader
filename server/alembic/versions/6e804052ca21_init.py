@@ -27,9 +27,9 @@ def upgrade() -> None:
     op.create_table(
         "documents",
         sa.Column("id", sa.Integer(), nullable=False),
-        sa.Column("original_name", sa.String(), nullable=False),
+        sa.Column("original_filename", sa.String(), nullable=False),
         sa.Column("nickname", sa.String(), nullable=True),
-        sa.Column("stored_name", sa.String(), nullable=False),
+        sa.Column("stored_filename", sa.String(), nullable=False),
         sa.Column("content_type", sa.String(), nullable=True),
         sa.Column("size_bytes", sa.Integer(), nullable=False),
         sa.Column("content_hash", sa.String(), nullable=True),
@@ -44,7 +44,7 @@ def upgrade() -> None:
         sa.Column("char_offset", sa.Integer(), nullable=False),
         sa.Column("text", sa.Text(), nullable=False),
         sa.Column(
-            "embedding", pgvector.sqlalchemy.vector.VECTOR(dim=768), nullable=True
+            "embedding", pgvector.sqlalchemy.vector.VECTOR(dim=1536), nullable=True
         ),
         sa.ForeignKeyConstraint(["document_id"], ["documents.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id"),

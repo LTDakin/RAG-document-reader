@@ -11,6 +11,7 @@ from db import get_db
 from lib import embedding
 from services import document as document_service
 from services import health as health_service
+from services import query as query_service
 
 
 ### FASTAPI SERVER CONFIG
@@ -50,7 +51,7 @@ async def health():
         content={"status": "unhealthy", "database": "disconnected"},
     )
 
-
+## DOCUMENTS
 @app.post("/documents")
 async def upload_document(
     file: Annotated[UploadFile, File()],
@@ -79,3 +80,16 @@ async def delete_document(
     document_id: int, db: Annotated[AsyncSession, Depends(get_db)]
 ):
     return await document_service.delete(db=db, document_id=document_id)
+
+
+## QUERIES
+@app.post("/query")
+async def query(query_text: str, db: Annotated[AsyncSession, Depends(get_db)]):
+    if not query_text:
+        return JSONResponse(
+            status_code=400,
+            content={
+                "error": "No query text",
+            },
+        )
+    return await query_service.get_answer(question=query_text, db=db)

@@ -54,7 +54,7 @@ def embed_str(text: str, query_prefix=False) -> list[float]:
     """
 
     if query_prefix:
-        text = text + QUERY_PREFIX
+        text = QUERY_PREFIX + text
 
     return _embedding_model().encode(text).tolist()
 

@@ -13,6 +13,7 @@ from services import document as document_service
 from services import health as health_service
 
 
+### FASTAPI SERVER CONFIG
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup:
@@ -38,7 +39,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-
+### ENDPOINTS
 @app.get("/health")
 async def health():
     db_ok = await health_service.check_db_connection()

@@ -2,9 +2,7 @@ from functools import lru_cache
 
 from sentence_transformers import SentenceTransformer
 
-CHUNK_CHAR_SIZE = 850
-CHUNK_CHAR_OVERLAP = 170
-
+### EMBEDDING MODEL
 # BGE v1.5: 768 dims, 512-token max input: https://huggingface.co/BAAI/bge-base-en-v1.5
 # query prefix: "Represent this sentence for searching relevant passages: ".
 EMBEDDING_MODEL_NAME = "BAAI/bge-base-en-v1.5"
@@ -25,6 +23,11 @@ def _embedding_model() -> SentenceTransformer:
         return SentenceTransformer(EMBEDDING_MODEL_NAME)
 
 
+### DOCUMENT EMBEDDING
+CHUNK_CHAR_SIZE = 850
+CHUNK_CHAR_OVERLAP = 170
+
+
 def chunk_document(text: str) -> list[tuple[int, str]]:
     """Split text into CHUNK_CHAR_SIZE windows, returning (char_offset, chunk)."""
     if not text.strip():
@@ -40,13 +43,20 @@ def chunk_document(text: str) -> list[tuple[int, str]]:
             break
     return chunks
 
+### QUERY EMBEDDING
+QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 
-def embed_chunk(chunk: str) -> list[float]:
+### EMBEDDING HELPERS
+def embed_str(text: str, query_prefix=False) -> list[float]:
     """
     Turn text into an embedding vector
     Encode will cut off chunk if its token count larger than the model supports
     """
-    return _embedding_model().encode(chunk).tolist()
+
+    if query_prefix:
+        text = text + QUERY_PREFIX
+
+    return _embedding_model().encode(text).tolist()
 
 
 def count_tokens(text: str) -> int:
